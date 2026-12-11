@@ -175,6 +175,13 @@ function hide(id){ show(id,false); }
 const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const fmtTgl = (s) => { if(!s) return '-'; try{ const d=new Date(s); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}catch{return s;} };
 const jamSekarang = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const jamInput = (id) => { const el=$(id); return (el && el.dataset.userSet) ? el.value : jamSekarang(); };
+function bindJamInput(id){
+  const el=$(id); if(!el || el.dataset.bound) return;
+  el.dataset.bound='1';
+  ['input','change'].forEach(ev=>el.addEventListener(ev,()=>{ el.dataset.userSet='1'; }));
+}
+function refreshJamInputs(){ ['f_jam','j_jam'].forEach(id=>{ const el=$(id); if(el && !el.dataset.userSet) el.value=jamSekarang(); }); }
 const STATUS = ['Dikerjakan','Selesai','Diambil','Cancel'];
 // Migrasi status lama -> baru (Antri/Menunggu Sparepart -> Dikerjakan, Batal -> Cancel)
 function normStatus(s){
@@ -939,6 +946,7 @@ function tickClock(){
     var t=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
     if($('pinClock')) $('pinClock').textContent=t;
     if($('polaClock')) $('polaClock').textContent=t;
+    refreshJamInputs();
   }catch{}
 }
 function switchLock(t){
@@ -1152,7 +1160,7 @@ $('serviceForm').addEventListener('submit', async (e)=>{
   if(!nama||!telp||!merk||!tipe||!keluhan){ toast('Lengkapi field bertanda *'); return; }
   const payload={
     tanggal: val('f_tanggal') || new Date().toISOString().slice(0,10),
-    jam: val('f_jam') || jamSekarang(),
+    jam: jamInput('f_jam'),
     nama, telp, alamat:val('f_alamat').trim(),
     merk, tipe, warna:'', imei:'', sandi:val('f_sandi').trim(),
     kelengkapan:getKelengkapan(), keluhan, kondisi:val('f_kondisi').trim(),
@@ -1175,7 +1183,7 @@ $('serviceForm').addEventListener('submit', async (e)=>{
     DB.unshift(item); saveData();
     savedNo = item.noService;
   }
-  e.target.reset(); clearChips(); try{ resetLockUI(); }catch{} initTanggal(); refreshPreview();
+  e.target.reset(); clearChips(); if($('f_jam')) delete $('f_jam').dataset.userSet; try{ resetLockUI(); }catch{} initTanggal(); refreshPreview();
   if($('previewNotaBox')) $('previewNotaBox').textContent='Belum ada preview. Isi form lalu klik Preview Nota.';
   // reset filter & search supaya data baru pasti terlihat di Data HP
   activeFilter='Semua';
@@ -1188,8 +1196,8 @@ $('serviceForm').addEventListener('submit', async (e)=>{
   toast('Service '+savedNo+' tersimpan ✅');
   goto('data');
 });
-$('btnResetForm').onclick=()=>{ $('serviceForm').reset(); clearChips(); try{ resetLockUI(); }catch{} initTanggal(); refreshPreview(); if($('previewNotaBox')) $('previewNotaBox').textContent='Belum ada preview. Isi form lalu klik Preview Nota.'; };
-function initTanggal(){ const t=new Date().toISOString().slice(0,10); $('f_tanggal').value=t; $('f_jam').value=jamSekarang(); const e=new Date(Date.now()+3*864e5).toISOString().slice(0,10); $('f_estimasi').value=e; }
+$('btnResetForm').onclick=()=>{ $('serviceForm').reset(); clearChips(); if($('f_jam')) delete $('f_jam').dataset.userSet; try{ resetLockUI(); }catch{} initTanggal(); refreshPreview(); if($('previewNotaBox')) $('previewNotaBox').textContent='Belum ada preview. Isi form lalu klik Preview Nota.'; };
+function initTanggal(){ const t=new Date().toISOString().slice(0,10); $('f_tanggal').value=t; bindJamInput('f_jam'); refreshJamInputs(); const e=new Date(Date.now()+3*864e5).toISOString().slice(0,10); $('f_estimasi').value=e; }
 
 // ===== RENDER =====
 function filtered(){
@@ -1624,7 +1632,7 @@ function buildPreviewItem(){
   return {
     noService: ($('previewNoService') ? $('previewNoService').textContent : genNoService()) || genNoService(),
     tanggal: val('f_tanggal') || new Date().toISOString().slice(0,10),
-    jam: val('f_jam') || jamSekarang(),
+    jam: jamInput('f_jam'),
     nama: val('f_nama') || '(nama pelanggan)',
     telp: val('f_telp') || '-',
     alamat: val('f_alamat'),
@@ -2715,7 +2723,7 @@ function renderSales(){
   if(!$('j_cart')) return;
   // tanggal default hari ini
   if($('j_tanggal') && !$('j_tanggal').value) $('j_tanggal').value=new Date().toISOString().slice(0,10);
-  if($('j_jam') && !$('j_jam').value) $('j_jam').value=jamSekarang();
+  bindJamInput('j_jam'); refreshJamInputs();
   const omzet=SALES.reduce((a,s)=>a+Number(s.total||0),0);
   const laba=SALES.reduce((a,s)=>a+Number(s.laba||0),0);
   if($('slOmzet')) $('slOmzet').textContent=fmtRp(omzet);
@@ -2786,7 +2794,7 @@ function bindPenjualan(){
   if($('j_diskon')) $('j_diskon').addEventListener('input',updKembalian);
   if($('j_diskon_tipe')) $('j_diskon_tipe').addEventListener('change',updKembalian);
   if($('jl_search')) $('jl_search').addEventListener('input',renderSales);
-  if($('btnBatalJual')) $('btnBatalJual').onclick=()=>{ CART=[]; resetDiskonJual(); if($('j_bayar'))$('j_bayar').value=0; if($('j_catatan'))$('j_catatan').value=''; renderSales(); toast('Keranjang dibatalkan'); };
+  if($('btnBatalJual')) $('btnBatalJual').onclick=()=>{ CART=[]; resetDiskonJual(); if($('j_jam')) delete $('j_jam').dataset.userSet; if($('j_bayar'))$('j_bayar').value=0; if($('j_catatan'))$('j_catatan').value=''; renderSales(); toast('Keranjang dibatalkan'); };
   if($('btnSimpanJual')) $('btnSimpanJual').onclick=simpanJual;
 }
 async function simpanJual(){
@@ -2799,7 +2807,7 @@ async function simpanJual(){
   const diskonRp=cartDiskon();
   const payload={
     tanggal: val('j_tanggal') || new Date().toISOString().slice(0,10),
-    jam: val('j_jam') || jamSekarang(),
+    jam: jamInput('j_jam'),
     pelanggan: val('j_nama').trim() || 'Umum',
     telp: val('j_telp').trim(),
     metode,
@@ -2817,7 +2825,7 @@ async function simpanJual(){
     try{
       const s=await window.API.createSale(payload);
       await pullSpareparts(); await pullSales(); renderAll();
-      CART=[]; resetDiskonJual(); if($('j_bayar'))$('j_bayar').value=0; if($('j_nama'))$('j_nama').value=''; if($('j_telp'))$('j_telp').value=''; if($('j_catatan'))$('j_catatan').value='';
+      CART=[]; resetDiskonJual(); if($('j_jam')) delete $('j_jam').dataset.userSet; if($('j_bayar'))$('j_bayar').value=0; if($('j_nama'))$('j_nama').value=''; if($('j_telp'))$('j_telp').value=''; if($('j_catatan'))$('j_catatan').value='';
       renderSales(); toast('Penjualan '+s.no_nota+' tersimpan ✅');
       cetakJual(s.id);
       return;
@@ -2844,7 +2852,7 @@ async function simpanJual(){
   const s={id:Date.now(), no_nota:genNoNota(), tanggal:payload.tanggal, jam:payload.jam, pelanggan:payload.pelanggan, telp:payload.telp, subtotal, diskon, diskon_persen:diskonPersen, total, hpp_total:hppT, laba:total-hppT, metode:payload.metode, catatan:payload.catatan, kasir:me?me.nama:'', items};
   SALES.unshift(s); saveSalesLocal();
   try{ if(typeof saveSpareLocal==='function') saveSpareLocal(); }catch{}
-  CART=[]; resetDiskonJual(); if($('j_bayar'))$('j_bayar').value=0; if($('j_nama'))$('j_nama').value=''; if($('j_telp'))$('j_telp').value=''; if($('j_catatan'))$('j_catatan').value='';
+  CART=[]; resetDiskonJual(); if($('j_jam')) delete $('j_jam').dataset.userSet; if($('j_bayar'))$('j_bayar').value=0; if($('j_nama'))$('j_nama').value=''; if($('j_telp'))$('j_telp').value=''; if($('j_catatan'))$('j_catatan').value='';
   renderAll(); toast('Penjualan '+s.no_nota+' tersimpan ✅');
   cetakJual(s.id);
 }
