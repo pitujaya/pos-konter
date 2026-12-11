@@ -572,10 +572,10 @@
             <label>Tanggal<input id="b_tanggal" type="date" /></label>
           </div>
           <div class="row2">
-            <label>Metode Bayar<select id="b_metode"><option>Tunai</option><option>Transfer</option></select></label>
+            <label>Metode Bayar<select id="b_metode"><option>Tunai</option><option>Transfer</option><option>Tempo</option></select></label>
             <label>Diskon (Rp)<input id="b_diskon" type="number" min="0" value="0" /></label>
           </div>
-          <label>Cari Barang (nama / SKU)<input id="b_search" placeholder="cth: LCD, BAT-R12C..." autocomplete="off" /></label>
+          <label>Cari Barang (nama / SKU / scan)<span class="sku-row"><input id="b_search" placeholder="cth: LCD, BAT-R12C... atau 📷 Scan" autocomplete="off" /><button type="button" class="btn small primary" id="btnScanBeli">📷 Scan</button></span></label>
           <div id="b_hasil" class="search-result"></div>
           <h4 style="margin:10px 0 6px">Keranjang (<span id="b_itemCount">0</span>)</h4>
           <div class="table-wrap"><table style="min-width:0">
@@ -1269,7 +1269,7 @@
     <div class="modal-head"><h3>Edit Pembelian</h3><button class="x" data-close>✕</button></div>
     <div class="modal-body">
       <div class="row2"><label>Tanggal<input id="mb_tanggal" type="date" /></label><label>Nama Supplier<input id="mb_supplier" /></label></div>
-      <div class="row2"><label>Metode Bayar<select id="mb_metode"><option>Tunai</option><option>Transfer</option></select></label><label>Diskon (Rp)<input id="mb_diskon" type="number" min="0" value="0" /></label></div>
+      <div class="row2"><label>Metode Bayar<select id="mb_metode"><option>Tunai</option><option>Transfer</option><option>Tempo</option></select></label><label>Diskon (Rp)<input id="mb_diskon" type="number" min="0" value="0" /></label></div>
       <label>Catatan<textarea id="mb_catatan" rows="2"></textarea></label>
       <p class="muted" id="mbInfo"></p>
     </div>

@@ -2577,8 +2577,9 @@ window.spStock=async function(id, delta){
 let scanTarget = 'sku';
 if($('btnScanSku')) $('btnScanSku').onclick=()=>openScan('sku');
 if($('btnScanJual')) $('btnScanJual').onclick=()=>openScan('jual');
+if($('btnScanBeli')) $('btnScanBeli').onclick=()=>openScan('beli');
 async function openScan(target){
-  scanTarget = (target==='jual') ? 'jual' : 'sku';
+  scanTarget = (target==='jual'||target==='beli') ? target : 'sku';
   $('modalScan').classList.remove('hidden');
   const st=$('scanStatus'), video=$('scanVideo');
   const stop=()=>closeScan();
@@ -2602,6 +2603,7 @@ async function openScan(target){
             if(v){
               stop();
               if(scanTarget==='jual'){ scanJualAdd(v); }
+              else if(scanTarget==='beli'){ scanBeliAdd(v); }
               else { $('sp_sku').value=v; toast('SKU: '+v+' ✅'); tryLookupSku(v); }
               return;
             }
@@ -2643,6 +2645,22 @@ async function scanJualAdd(sku){
   } else {
     // tidak dikenal -> tampilkan di kolom cari agar kasir bisa lihat / ketik manual
     if($('j_search')){ $('j_search').value=code; $('j_search').dispatchEvent(new Event('input')); }
+    toast('SKU '+code+' tidak ada di stok ❌');
+  }
+}
+async function scanBeliAdd(sku){
+  const code=String(sku||'').trim();
+  if(!code) return;
+  let found=(typeof SPARE!=='undefined'?SPARE:[]).find(d=>String(d.sku||'').toLowerCase()===code.toLowerCase());
+  if(!found && useBackend()){
+    try{ await window.API.getBySku(code); await pullSpareparts(); }catch{}
+    found=(typeof SPARE!=='undefined'?SPARE:[]).find(d=>String(d.sku||'').toLowerCase()===code.toLowerCase());
+  }
+  if(found){
+    toast('SKU: '+code+' ✅');
+    if(typeof beliAddBarang==='function') beliAddBarang(found);
+  } else {
+    if($('b_search')){ $('b_search').value=code; $('b_search').dispatchEvent(new Event('input')); }
     toast('SKU '+code+' tidak ada di stok ❌');
   }
 }
