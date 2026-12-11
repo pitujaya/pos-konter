@@ -149,6 +149,7 @@ try:
     _ensure_index("spareparts", "ix_spareparts_kategori", "kategori")
     _ensure_index("spareparts", "ix_spareparts_jenis", "jenis")
     _ensure_columns("services", {
+        "jam": "VARCHAR(10) DEFAULT ''",
         "kasir": "VARCHAR(120) DEFAULT ''",
         "metode_bayar": "VARCHAR(30) DEFAULT 'tunai'",
         "wa_terkirim_at": "DATETIME",
@@ -156,6 +157,7 @@ try:
     })
     _ensure_index("services", "ix_services_kasir", "kasir")
     _ensure_columns("sales", {
+        "jam": "VARCHAR(10) DEFAULT ''",
         "subtotal": "INTEGER DEFAULT 0",
         "diskon": "INTEGER DEFAULT 0",
         "diskon_persen": "INTEGER DEFAULT 0",

@@ -174,6 +174,7 @@ function show(id, on=true){ const el=$(id); if(!el) return; el.classList.toggle(
 function hide(id){ show(id,false); }
 const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const fmtTgl = (s) => { if(!s) return '-'; try{ const d=new Date(s); return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}catch{return s;} };
+const jamSekarang = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const STATUS = ['Dikerjakan','Selesai','Diambil','Cancel'];
 // Migrasi status lama -> baru (Antri/Menunggu Sparepart -> Dikerjakan, Batal -> Cancel)
 function normStatus(s){
@@ -1151,6 +1152,7 @@ $('serviceForm').addEventListener('submit', async (e)=>{
   if(!nama||!telp||!merk||!tipe||!keluhan){ toast('Lengkapi field bertanda *'); return; }
   const payload={
     tanggal: val('f_tanggal') || new Date().toISOString().slice(0,10),
+    jam: val('f_jam') || jamSekarang(),
     nama, telp, alamat:val('f_alamat').trim(),
     merk, tipe, warna:'', imei:'', sandi:val('f_sandi').trim(),
     kelengkapan:getKelengkapan(), keluhan, kondisi:val('f_kondisi').trim(),
@@ -1187,7 +1189,7 @@ $('serviceForm').addEventListener('submit', async (e)=>{
   goto('data');
 });
 $('btnResetForm').onclick=()=>{ $('serviceForm').reset(); clearChips(); try{ resetLockUI(); }catch{} initTanggal(); refreshPreview(); if($('previewNotaBox')) $('previewNotaBox').textContent='Belum ada preview. Isi form lalu klik Preview Nota.'; };
-function initTanggal(){ const t=new Date().toISOString().slice(0,10); $('f_tanggal').value=t; const e=new Date(Date.now()+3*864e5).toISOString().slice(0,10); $('f_estimasi').value=e; }
+function initTanggal(){ const t=new Date().toISOString().slice(0,10); $('f_tanggal').value=t; $('f_jam').value=jamSekarang(); const e=new Date(Date.now()+3*864e5).toISOString().slice(0,10); $('f_estimasi').value=e; }
 
 // ===== RENDER =====
 function filtered(){
@@ -1300,7 +1302,7 @@ function renderData(){
     const keluhan=String(x.keluhan||'');
     const wa=waHref(x);
     return `<tr>
-      <td><b>${esc(x.noService)}</b><br><small class="muted">${fmtTgl(x.tanggal)}</small></td>
+      <td><b>${esc(x.noService)}</b><br><small class="muted">${fmtTgl(x.tanggal)}${x.jam?' • '+esc(x.jam):''}</small></td>
       <td>${esc(x.nama)}<br><small class="muted">${esc(x.telp)}</small></td>
       <td><b>${esc(x.merk)} ${esc(x.tipe)}</b></td>
       <td><small>${esc(keluhan.slice(0,40))}${keluhan.length>40?'...':''}</small></td>
@@ -1411,7 +1413,7 @@ window.detail=function(id){
     <div class="kv"><b>Kondisi Fisik</b><span>${esc(x.kondisi||'-')}</span></div>
     <div class="kv"><b>Teknisi</b><span>${esc(x.teknisi||'-')}</span></div>
     <div class="kv"><b>Biaya</b><span><b>${fmtRp(x.biaya)}</b></span></div>
-    <div class="kv"><b>Tgl Masuk / Estimasi</b><span>${fmtTgl(x.tanggal)} / ${fmtTgl(x.estimasi)}</span></div>
+    <div class="kv"><b>Tgl Masuk / Estimasi</b><span>${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} / ${fmtTgl(x.estimasi)}</span></div>
     <div class="kv"><b>Catatan</b><span>${esc(x.catatan||'-')}</span></div>
     <div class="kv"><b>Ubah Status</b><span><select class="status-select" id="quickStatus">${STATUS.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></span></div>
     <h4 style="margin:10px 0 6px">Riwayat</h4>
@@ -1571,7 +1573,7 @@ function doLacak(){
   $('lacakResult').innerHTML=r.slice(0,5).map(x=>{
     return `<div class="result-card">
       <b>${esc(x.noService)}</b> ${badge(x.status)}<br>
-      <small class="muted">${esc(x.nama)} • ${esc(x.merk)} ${esc(x.tipe)} • Masuk: ${fmtTgl(x.tanggal)} • Teknisi: ${esc(x.teknisi||'-')}</small>
+      <small class="muted">${esc(x.nama)} • ${esc(x.merk)} ${esc(x.tipe)} • Masuk: ${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} • Teknisi: ${esc(x.teknisi||'-')}</small>
       ${timelineHTML(x.status)}
       <div class="kv"><b>Keluhan</b><span>${esc(x.keluhan)}</span></div>
       <div class="kv"><b>Biaya</b><span><b>${fmtRp(x.biaya)}</b></span></div>
@@ -1592,7 +1594,7 @@ function notaHTML(x){
     <h2>${esc(SET.nama)}</h2>
     <p style="text-align:center">${esc(SET.alamat)}<br>Telp: ${esc(SET.telp)}</p>
     <hr>
-    <p><b>NOTA SERVICE: ${esc(x.noService)}</b><br>Tgl Masuk: ${fmtTgl(x.tanggal)} • Estimasi: ${fmtTgl(x.estimasi)}</p>
+    <p><b>NOTA SERVICE: ${esc(x.noService)}</b><br>Tgl Masuk: ${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} • Estimasi: ${fmtTgl(x.estimasi)}</p>
     <hr>
     <p><b>Pelanggan:</b> ${esc(x.nama)} (${esc(x.telp)})<br>${esc(x.alamat||'')}</p>
     <p><b>Unit:</b> ${esc(x.merk)} ${esc(x.tipe)} | Sandi: ${esc(x.sandi||'-')}<br>
@@ -1622,6 +1624,7 @@ function buildPreviewItem(){
   return {
     noService: ($('previewNoService') ? $('previewNoService').textContent : genNoService()) || genNoService(),
     tanggal: val('f_tanggal') || new Date().toISOString().slice(0,10),
+    jam: val('f_jam') || jamSekarang(),
     nama: val('f_nama') || '(nama pelanggan)',
     telp: val('f_telp') || '-',
     alamat: val('f_alamat'),
@@ -2712,6 +2715,7 @@ function renderSales(){
   if(!$('j_cart')) return;
   // tanggal default hari ini
   if($('j_tanggal') && !$('j_tanggal').value) $('j_tanggal').value=new Date().toISOString().slice(0,10);
+  if($('j_jam') && !$('j_jam').value) $('j_jam').value=jamSekarang();
   const omzet=SALES.reduce((a,s)=>a+Number(s.total||0),0);
   const laba=SALES.reduce((a,s)=>a+Number(s.laba||0),0);
   if($('slOmzet')) $('slOmzet').textContent=fmtRp(omzet);
@@ -2735,7 +2739,7 @@ function renderSales(){
   if($('jlInfo')) $('jlInfo').textContent = r.length===SALES.length ? (SALES.length?`Menampilkan semua (${SALES.length})`:'') : `Menampilkan ${r.length} dari ${SALES.length}`;
   if($('jl_empty')) $('jl_empty').classList.toggle('hidden', r.length>0);
   if($('jl_table')) $('jl_table').innerHTML=r.slice(0,100).map(x=>`<tr>
-    <td><b>${esc(x.no_nota)}</b><br><small class="muted">${fmtTgl(x.tanggal)} • ${esc(x.metode||'Tunai')}</small></td>
+    <td><b>${esc(x.no_nota)}</b><br><small class="muted">${fmtTgl(x.tanggal)}${x.jam?' • '+esc(x.jam):''} • ${esc(x.metode||'Tunai')}</small></td>
     <td>${esc(x.pelanggan||'Umum')}<br><small class="muted">${esc((x.items||[]).map(i=>i.nama+' ×'+i.qty).join(', ').slice(0,60))}</small></td>
     <td><b>${fmtRp(x.total)}</b><br><small class="muted">${Number(x.diskon||0)>0?'diskon '+fmtRp(x.diskon)+' • ':''}laba ${fmtRp(x.laba)}</small></td>
     <td><div class="act-btns"><button class="icon-btn" onclick="cetakJual(${jsStr(x.id)})" title="Nota">🖨</button><button class="icon-btn" onclick="detailJual(${jsStr(x.id)})" title="Detail">👁</button>${bolehAkses('admin_hapus_penjualan')?`<button class="icon-btn" onclick="hapusJual(${jsStr(x.id)})" title="Hapus">🗑</button>`:''}</div></td></tr>`).join('');
@@ -2795,6 +2799,7 @@ async function simpanJual(){
   const diskonRp=cartDiskon();
   const payload={
     tanggal: val('j_tanggal') || new Date().toISOString().slice(0,10),
+    jam: val('j_jam') || jamSekarang(),
     pelanggan: val('j_nama').trim() || 'Umum',
     telp: val('j_telp').trim(),
     metode,
@@ -2836,7 +2841,7 @@ async function simpanJual(){
   const total=subtotal-diskon;
   const diskonPersen=dTipe==='persen' ? Math.round(dNilai) : 0;
   const me=currentUser();
-  const s={id:Date.now(), no_nota:genNoNota(), tanggal:payload.tanggal, pelanggan:payload.pelanggan, telp:payload.telp, subtotal, diskon, diskon_persen:diskonPersen, total, hpp_total:hppT, laba:total-hppT, metode:payload.metode, catatan:payload.catatan, kasir:me?me.nama:'', items};
+  const s={id:Date.now(), no_nota:genNoNota(), tanggal:payload.tanggal, jam:payload.jam, pelanggan:payload.pelanggan, telp:payload.telp, subtotal, diskon, diskon_persen:diskonPersen, total, hpp_total:hppT, laba:total-hppT, metode:payload.metode, catatan:payload.catatan, kasir:me?me.nama:'', items};
   SALES.unshift(s); saveSalesLocal();
   try{ if(typeof saveSpareLocal==='function') saveSpareLocal(); }catch{}
   CART=[]; resetDiskonJual(); if($('j_bayar'))$('j_bayar').value=0; if($('j_nama'))$('j_nama').value=''; if($('j_telp'))$('j_telp').value=''; if($('j_catatan'))$('j_catatan').value='';
@@ -2849,7 +2854,7 @@ function notaJualHTML(x){
     <h2>${esc(SET.nama)}</h2>
     <p style="text-align:center">${esc(SET.alamat)}<br>Telp: ${esc(SET.telp)}</p>
     <hr>
-    <p><b>NOTA PENJUALAN: ${esc(x.no_nota)}</b><br>Tanggal: ${fmtTgl(x.tanggal)} • Kasir: ${esc(x.kasir||'-')}</p>
+    <p><b>NOTA PENJUALAN: ${esc(x.no_nota)}</b><br>Tanggal: ${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} • Kasir: ${esc(x.kasir||'-')}</p>
     <hr>
     <p><b>Pembeli:</b> ${esc(x.pelanggan||'Umum')}${x.telp?' ('+esc(x.telp)+')':''}<br><b>Bayar:</b> ${esc(x.metode||'Tunai')}</p>
     <hr>
@@ -2871,7 +2876,7 @@ window.detailJual=function(id){
   const x=SALES.find(d=>d.id===id); if(!x) return;
   $('detailTitle').textContent='Penjualan '+x.no_nota;
   $('detailBody').innerHTML=`
-    <div class="kv"><b>Tanggal</b><span>${fmtTgl(x.tanggal)} • ${esc(x.metode||'Tunai')}</span></div>
+    <div class="kv"><b>Tanggal</b><span>${fmtTgl(x.tanggal)}${x.jam?' • '+esc(x.jam):''} • ${esc(x.metode||'Tunai')}</span></div>
     <div class="kv"><b>Pembeli</b><span>${esc(x.pelanggan||'Umum')}${x.telp?' • '+esc(x.telp):''}</span></div>
     <div class="kv"><b>Kasir</b><span>${esc(x.kasir||'-')}</span></div>
     <div class="kv"><b>Item</b><span>${(x.items||[]).map(i=>esc(i.nama)+' ×'+esc(i.qty)+' = '+fmtRp(i.subtotal)).join('<br>')||'-'}</span></div>
@@ -5000,7 +5005,7 @@ function buildStrukService(x){
   const L=[strukHead()];
   L.push(sCenter('** NOTA SERVICE **'));
   L.push(sLR('No:', String(x.noService||'-').slice(0,18)));
-  L.push(sLR('Masuk:', fmtTgl(x.tanggal)));
+  L.push(sLR('Masuk:', fmtTgl(x.tanggal)+(x.jam?' '+x.jam:'')));
   L.push(sLR('Estimasi:', fmtTgl(x.estimasi)));
   L.push(sLine());
   L.push(sWrap('Plg: ', (x.nama||'-')+' ('+(x.telp||'-')+')'));
@@ -5021,7 +5026,7 @@ function buildStrukJual(x){
   const L=[strukHead()];
   L.push(sCenter('** NOTA PENJUALAN **'));
   L.push(sLR('No:', String(x.no_nota||'-').slice(0,18)));
-  L.push(sLR('Tgl:', fmtTgl(x.tanggal)));
+  L.push(sLR('Tgl:', fmtTgl(x.tanggal)+(x.jam?' '+x.jam:'')));
   L.push(sLR('Kasir:', String(x.kasir||'-').slice(0,16)));
   L.push(sLine());
   L.push(sWrap('Pbl: ', (x.pelanggan||'Umum')+(x.telp?' ('+x.telp+')':'')));

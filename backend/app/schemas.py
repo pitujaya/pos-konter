@@ -67,6 +67,7 @@ class HistoryOut(BaseModel):
 
 class ServiceIn(BaseModel):
     tanggal: str | None = None
+    jam: str | None = None
     nama: str
     telp: str
     alamat: str | None = ""
@@ -89,6 +90,8 @@ class ServiceIn(BaseModel):
 
 
 class ServiceUpdateIn(BaseModel):
+    tanggal: str | None = None
+    jam: str | None = None
     nama: str | None = None
     telp: str | None = None
     alamat: str | None = None
@@ -118,6 +121,7 @@ class ServiceOut(BaseModel):
     id: int
     noService: str
     tanggal: str = ""
+    jam: str = ""
     nama: str
     telp: str
     alamat: str = ""
@@ -245,6 +249,7 @@ class SaleItemIn(BaseModel):
 
 class SaleIn(BaseModel):
     tanggal: str | None = None
+    jam: str | None = None
     pelanggan: str | None = ""
     telp: str | None = ""
     metode: str | None = "Tunai"
@@ -270,6 +275,7 @@ class SaleOut(BaseModel):
     id: int
     no_nota: str
     tanggal: str = ""
+    jam: str = ""
     pelanggan: str = ""
     telp: str = ""
     subtotal: int = 0

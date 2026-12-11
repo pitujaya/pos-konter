@@ -275,6 +275,7 @@
         <div class="form-banner">
           <div><small>Nomor Service</small><h2 id="previewNoService">SVC-0000</h2></div>
           <div><small>Tanggal Masuk</small><input type="date" id="f_tanggal" required /></div>
+          <div><small>Jam Masuk</small><input type="time" id="f_jam" /></div>
         </div>
 
         <div class="form-grid">
@@ -513,8 +514,9 @@
             <label>Nama Pembeli<input id="j_nama" placeholder="Umum / nama pembeli" /></label>
             <label>No. HP<input id="j_telp" placeholder="08xx-xxxx-xxxx" /></label>
           </div>
-          <div class="row2">
+          <div class="row3">
             <label>Tanggal<input id="j_tanggal" type="date" /></label>
+            <label>Jam<input id="j_jam" type="time" /></label>
             <label>Metode Bayar<select id="j_metode"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Tempo</option></select></label>
           </div>
           <label>Cari Barang (nama / SKU / scan)<span class="sku-row"><input id="j_search" placeholder="cth: LCD, BAT-R12C... atau 📷 Scan" autocomplete="off" /><button type="button" class="btn small primary" id="btnScanJual">📷 Scan</button></span></label>
@@ -668,6 +670,7 @@
               <option>Konsumsi</option>
               <option>Transport</option>
               <option>Internet / Pulsa</option>
+              <option>Prive / Penarikan Pemilik</option>
               <option selected>Lainnya</option>
             </select></label>
           </div>
@@ -1241,7 +1244,8 @@
         <option>Sewa</option><option>Listrik</option><option>Gaji</option><option>Belanja Stok</option>
         <option>Sparepart Service</option><option>Konsumsi</option><option>Transport</option>
         <option>Internet / Pulsa</option><option>Pendapatan Lain</option><option>Bunga Bank</option>
-        <option>Cashback</option><option>Sewa</option><option>Jasa Lain</option><option>Lainnya</option>
+        <option>Cashback</option><option>Sewa</option><option>Jasa Lain</option>
+        <option>Prive / Penarikan Pemilik</option><option>Lainnya</option>
       </select></label></div>
       <label>Keterangan<input id="mex_ket" /></label>
       <label>Jumlah (Rp)<input id="mex_jumlah" type="number" min="0" /></label>

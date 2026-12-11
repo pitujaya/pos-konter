@@ -38,6 +38,7 @@ def to_out(s: models.Service) -> dict:
     h = sorted(s.histories, key=lambda x: x.id or 0)
     return {
         "id": s.id, "noService": s.no_service, "tanggal": s.tanggal or "",
+        "jam": getattr(s, "jam", "") or "",
         "nama": s.nama, "telp": s.telp, "alamat": s.alamat or "",
         "merk": s.merk, "tipe": s.tipe, "warna": s.warna or "", "imei": s.imei or "",
         "sandi": s.sandi or "", "kelengkapan": s.kelengkapan or [],
@@ -100,6 +101,7 @@ def create_service(body: schemas.ServiceIn, db: Session = Depends(get_db),
     s = models.Service(
         no_service=gen_no_service(db),
         tanggal=body.tanggal or datetime.now().date().isoformat(),
+        jam=(body.jam or "")[:5],
         nama=body.nama.strip(), telp=body.telp.strip(), alamat=(body.alamat or "").strip(),
         merk=body.merk.strip(), tipe=body.tipe.strip(),
         warna=(body.warna or ""), imei=(body.imei or ""), sandi=(body.sandi or ""),

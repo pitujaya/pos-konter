@@ -48,6 +48,7 @@ def _sale_to_out(s: models.Sale) -> dict:
     items = sorted(s.items or [], key=lambda x: x.id or 0)
     return {
         "id": s.id, "no_nota": s.no_nota, "tanggal": s.tanggal or "",
+        "jam": getattr(s, "jam", "") or "",
         "pelanggan": s.pelanggan or "", "telp": s.telp or "",
         "subtotal": _sale_subtotal(s), "diskon": _sale_diskon(s),
         "diskon_persen": int(getattr(s, "diskon_persen", 0) or 0),
@@ -320,6 +321,7 @@ def create_sale(body: schemas.SaleIn, db: Session = Depends(get_db),
     total = subtotal - diskon
     sale = models.Sale(
         no_nota=_gen_no_nota(db), tanggal=tanggal,
+        jam=(body.jam or "")[:5],
         pelanggan=(body.pelanggan or "").strip() or "Umum",
         telp=(body.telp or "").strip(),
         subtotal=subtotal, diskon=diskon, diskon_persen=diskon_persen,

@@ -215,7 +215,7 @@ function makeAkses(role, akses) {
   return api;
 }
 const sa = makeAkses('superadmin', { kasir_lihat_laba: false, admin_ubah_produk: false });
-ok('11 izin didefinisikan', Object.keys(sa.AKSES_DEF).length === 11);
+ok('12 izin didefinisikan', Object.keys(sa.AKSES_DEF).length === 12);
 ok('default semua izin aktif', Object.values(sa.normAkses({})).every(v => v === true));
 ok('override false dihormati', sa.normAkses({ kasir_lihat_laba: false }).kasir_lihat_laba === false);
 ok('key tak dikenal diabaikan', !('xyz' in sa.normAkses({ xyz: false })));
