@@ -10,7 +10,7 @@
  *
  * Catatan: service worker hanya aktif di origin https (atau localhost).
  */
-const CACHE = 'servishp-shell-v10';
+const CACHE = 'servishp-shell-v11';
 const SHELL = [
   './',
   './index.html',

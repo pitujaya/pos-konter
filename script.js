@@ -3,6 +3,7 @@ const LS_DATA = 'servishp_data_v1';
 const LS_SET = 'servishp_setting_v1';
 const LS_USERS = 'servishp_users_v1';
 const LS_SESSION = 'servishp_session_v1';
+const NAMA_TOKO = 'Pitujaya Gadget';
 
 // ===== BACKEND FastAPI (otomatis, fallback LocalStorage) =====
 let BACKEND_OK = false;
@@ -1418,7 +1419,7 @@ window.detail=function(id){
     <div class="kv"><b>Unit HP</b><span>${esc(x.merk)} ${esc(x.tipe)}<br><small>Sandi: ${esc(x.sandi||'-')}${(typeof polaMiniHTML==='function'?polaMiniHTML(x.sandi):'')}</small></span></div>
     <div class="kv"><b>Kelengkapan</b><span>${esc((x.kelengkapan||[]).join(', ')||'-')}</span></div>
     <div class="kv"><b>Keluhan</b><span>${esc(x.keluhan)}</span></div>
-    <div class="kv"><b>Kondisi Fisik</b><span>${esc(x.kondisi||'-')}</span></div>
+    <div class="kv"><b>Penanganan</b><span>${esc(x.kondisi||'-')}</span></div>
     <div class="kv"><b>Teknisi</b><span>${esc(x.teknisi||'-')}</span></div>
     <div class="kv"><b>Biaya</b><span><b>${fmtRp(x.biaya)}</b></span></div>
     <div class="kv"><b>Tgl Masuk / Estimasi</b><span>${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} / ${fmtTgl(x.estimasi)}</span></div>
@@ -1599,7 +1600,7 @@ function renderQueue(){
 // ===== NOTA / PRINT =====
 function notaHTML(x){
   return `<div class="nota">
-    <h2>${esc(SET.nama)}</h2>
+    <h2 style="text-align:center">${NAMA_TOKO}</h2>
     <p style="text-align:center">${esc(SET.alamat)}<br>Telp: ${esc(SET.telp)}</p>
     <hr>
     <p><b>NOTA SERVICE: ${esc(x.noService)}</b><br>Tgl Masuk: ${fmtTgl(x.tanggal)}${x.jam?' '+esc(x.jam):''} • Estimasi: ${fmtTgl(x.estimasi)}</p>
@@ -1607,7 +1608,7 @@ function notaHTML(x){
     <p><b>Pelanggan:</b> ${esc(x.nama)} (${esc(x.telp)})<br>${esc(x.alamat||'')}</p>
     <p><b>Unit:</b> ${esc(x.merk)} ${esc(x.tipe)} | Sandi: ${esc(x.sandi||'-')}<br>
     <b>Kelengkapan:</b> ${esc((x.kelengkapan||[]).join(', ')||'-')}<br>
-    <b>Keluhan:</b> ${esc(x.keluhan)}<br><b>Kondisi:</b> ${esc(x.kondisi||'-')}</p>
+    <b>Keluhan:</b> ${esc(x.keluhan)}<br><b>Penanganan:</b> ${esc(x.kondisi||'-')}</p>
     <hr>
     <p><b>Biaya:</b> ${fmtRp(x.biaya)}<br>Status: ${esc(x.status)} • Teknisi: ${esc(x.teknisi||'-')}</p>
     <hr>
@@ -1624,7 +1625,7 @@ window.cetak=function(id){
   window.print();
 };
 $('btnTestPrint').onclick=()=>{
-  $('notaPreview').textContent=`${SET.nama}\n${SET.alamat}\nTelp: ${SET.telp}\n--------------------------\nNOTA SERVICE: SVC-2026-0001\nPelanggan: Contoh ...\nBiaya: Rp 150.000\n--------------------------\n${SET.nota}`;
+  $('notaPreview').textContent=`${NAMA_TOKO}\n${SET.alamat}\nTelp: ${SET.telp}\n--------------------------\nNOTA SERVICE: SVC-2026-0001\nPelanggan: Contoh ...\nBiaya: Rp 150.000\n--------------------------\n${SET.nota}`;
 };
 
 // ===== PREVIEW NOTA SAAT INPUT (tanpa simpan dulu) =====
@@ -5005,9 +5006,9 @@ function sWrap(label, value){
   out.push(s);
   return out.join('\n');
 }
-function strukHead(){
+function strukHead(namaToko){
   const L=[];
-  L.push(sCenter(SET.nama||'POS Konter'));
+  L.push(sCenter(namaToko||SET.nama||'POS Konter'));
   if(SET.alamat) String(SET.alamat).split('\n').forEach(a=>L.push(sCenter(a.trim().slice(0,32))));
   if(SET.telp) L.push(sCenter('Telp: '+SET.telp));
   L.push(sLine());
@@ -5028,7 +5029,7 @@ function strukFoot(){
   return L.join('\n');
 }
 function buildStrukService(x){
-  const L=[strukHead()];
+  const L=[strukHead(NAMA_TOKO)];
   L.push(sCenter('** NOTA SERVICE **'));
   L.push(sLR('No:', String(x.noService||'-').slice(0,18)));
   L.push(sLR('Masuk:', fmtTgl(x.tanggal)+(x.jam?' '+x.jam:'')));
@@ -5040,7 +5041,7 @@ function buildStrukService(x){
   if(x.sandi) L.push(sWrap('Sandi: ', x.sandi));
   L.push(sWrap('Lengkap: ', (x.kelengkapan||[]).join(', ')||'-'));
   L.push(sWrap('Keluhan: ', x.keluhan||'-'));
-  if(x.kondisi) L.push(sWrap('Kondisi: ', x.kondisi));
+  if(x.kondisi) L.push(sWrap('Penanganan: ', x.kondisi));
   L.push(sLine());
   L.push(sLR('Biaya:', fmtRp(x.biaya)));
   L.push(sLR('Status:', normStatus(x.status)));
